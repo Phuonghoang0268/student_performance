@@ -1,4 +1,4 @@
-# ElevatEd - Student Success Monitoring Platform
+# Student Success Monitoring Platform
 
 ## Overall architecture
 <center><img src="imgs/architecture.png" width=700/><center>
@@ -6,12 +6,12 @@
 ## Cloning the repository
 
 ```bash
-git clone https://github.com/nhungoc1508/S25-BDM-Project.git
+git clone git@github.com:Phuonghoang0268/Student_Performance.git
 ```
 
 ## Setting up the data simulation container
 ```bash
-cd S25-BDM-Project
+cd Student_Performance
 cd data-simulation
 docker network create data-processing-network
 docker compose up -d

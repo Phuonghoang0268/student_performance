@@ -5,7 +5,7 @@ import os
 
 
 password = os.environ.get("MONGO_PASSWORD")
-CONN = f"mongodb+srv://fcnrt2001_db_user:{password}@student-performance.whxoodr.mongodb.net/student_performance"
+CONN = os.environ.get("MONGO_CONN")
 DATA_DIR = os.path.expanduser("~/other/Student_Performance/data-simulation/mongo/data")
 
 client = MongoClient(CONN)
