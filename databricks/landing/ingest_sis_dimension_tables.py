@@ -3,31 +3,19 @@ from pyspark.sql.functions import lit
 from datetime import datetime
 import uuid
 import os
-from dotenv import load_dotenv
 from metadata_manager import add_metadata_entry
-
-load_dotenv()
 
 S3_BUCKET = os.getenv("S3_BUCKET")
 BASE_PATH = f"s3a://{S3_BUCKET}/landing"
-
 RDS_HOST = os.getenv("RDS_HOST")
 RDS_PASSWORD = os.getenv("POSTGRES_PASSWORD")
 RDS_URL = f"jdbc:postgresql://{RDS_HOST}:5432/student_performance"
 
-AWS_ACCESS_KEY = os.getenv("AWS_ACCESS_KEY_ID")
-AWS_SECRET_KEY = os.getenv("AWS_SECRET_ACCESS_KEY")
-AWS_REGION = os.getenv("AWS_REGION")
-
-FACT_TABLES = ['dropouts', 'enrollment', 'evaluations', 'graduations', 'leave_of_absence', 'student_enrollment']
+DIMENSION_TABLES = ['academic_years', 'courses', 'degree_names', 'departments', 'faculty', 'students']
 
 def init_spark():
     spark = SparkSession.builder \
-        .appName("SISFactTablesIngestion") \
-        .config("spark.hadoop.fs.s3a.access.key", AWS_ACCESS_KEY) \
-        .config("spark.hadoop.fs.s3a.secret.key", AWS_SECRET_KEY) \
-        .config("spark.hadoop.fs.s3a.endpoint", f"s3.{AWS_REGION}.amazonaws.com") \
-        .config("spark.hadoop.fs.s3a.impl", "org.apache.hadoop.fs.s3a.S3AFileSystem") \
+        .appName("SISDimensionTablesIngestion") \
         .getOrCreate()
     return spark
 
@@ -57,9 +45,9 @@ def ingest_data(spark, source_name, table_name):
         .mode("overwrite") \
         .save(landing_path)
 
+    record_count = df.count()
     print(f"[INGESTION TASK] Successfully ingested data to {landing_path}")
 
-    record_count = df.count()
     metadata = {
         "source_name": source_name,
         "batch_id": batch_id,
@@ -71,7 +59,6 @@ def ingest_data(spark, source_name, table_name):
     add_metadata_entry(metadata)
     print(f"[INGESTION TASK] Completed {source_name} with batch ID: {metadata['batch_id']}")
 
-if __name__ == "__main__":
-    spark = init_spark()
-    for table in FACT_TABLES:
-        ingest_data(spark, f"sis_{table}", table)
+spark = init_spark()
+for table in DIMENSION_TABLES:
+    ingest_data(spark, f"sis_{table}", table)
