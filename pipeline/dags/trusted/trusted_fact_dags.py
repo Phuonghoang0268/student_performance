@@ -24,13 +24,10 @@ spark_configs = {
     "spark.executor.extraClassPath": "/opt/airflow/spark/jars/postgresql-42.6.0.jar:/opt/airflow/spark/jars/delta-spark_2.12-3.0.0.jar:/opt/airflow/spark/jars/delta-storage-3.0.0.jar",
     "spark.sql.extensions": "io.delta.sql.DeltaSparkSessionExtension",
     "spark.sql.catalog.spark_catalog": "org.apache.spark.sql.delta.catalog.DeltaCatalog",
-
-    # S3 credentials for reading from landing zone
     "spark.hadoop.fs.s3a.access.key": os.environ.get("AWS_ACCESS_KEY_ID", ""),
     "spark.hadoop.fs.s3a.secret.key": os.environ.get("AWS_SECRET_ACCESS_KEY", ""),
     "spark.hadoop.fs.s3a.endpoint": f"s3.{os.environ.get('AWS_REGION', 'eu-central-1')}.amazonaws.com",
     "spark.hadoop.fs.s3a.impl": "org.apache.hadoop.fs.s3a.S3AFileSystem",
-
     "spark.submit.deployMode": "client",
     "spark.driver.host": "airflow-worker",
     "spark.dynamicAllocation.enabled": "false",
@@ -53,6 +50,13 @@ spark_env = {
     "AWS_SECRET_ACCESS_KEY": os.environ.get("AWS_SECRET_ACCESS_KEY", ""),
     "AWS_REGION": os.environ.get("AWS_REGION", "eu-central-1"),
     "TRUSTED_DB_PATH": os.environ.get("TRUSTED_DB_PATH", "/data/trusted/databases/trusted_data.db"),
+    "SPARK_CLASSPATH": ":".join([
+        "/opt/airflow/spark/jars/delta-spark_2.12-3.0.0.jar",
+        "/opt/airflow/spark/jars/delta-storage-3.0.0.jar",
+        "/opt/airflow/spark/jars/hadoop-aws-3.3.4.jar",
+        "/opt/airflow/spark/jars/aws-java-sdk-bundle-1.12.262.jar",
+        "/opt/airflow/spark/jars/postgresql-42.6.0.jar",
+    ]),
 }
 
 with DAG(

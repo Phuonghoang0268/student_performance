@@ -1,1 +1,5 @@
 .env
+pipeline/spark/jars/
+*.jar
+*.env
+.env
